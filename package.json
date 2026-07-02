@@ -1,0 +1,26 @@
+{
+  "name": "foveal_evasion_tactics",
+  "version": "0.1.0",
+  "description": "Art that renders only in peripheral vision. Collapses to static when stared at directly.",
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/serve.js",
+    "dev": "node scripts/serve.js"
+  },
+  "keywords": [
+    "webgl",
+    "glsl",
+    "shaders",
+    "gaze-contingent",
+    "peripheral-vision",
+    "generative-art",
+    "eye-tracking",
+    "foveal"
+  ],
+  "author": "merrypranxter",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/merrypranxter/foveal_evasion_tactics"
+  }
+}
