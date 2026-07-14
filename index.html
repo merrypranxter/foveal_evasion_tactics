@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>foveal_evasion_tactics</title>
+  <meta name="description" content="Art that renders only in peripheral vision. Collapses to static when stared at directly." />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- The piece -->
+  <canvas id="stage"></canvas>
+
+  <!-- Optional gaze-disc overlay (debug) -->
+  <div id="disc" aria-hidden="true"></div>
+
+  <!-- Control panel -->
+  <aside id="panel">
+    <header>
+      <h1>foveal_evasion</h1>
+      <p class="tag">don't look directly at it</p>
+    </header>
+
+    <section>
+      <h2>Strategies</h2>
+      <div id="strategies" class="btn-grid"></div>
+    </section>
+
+    <section>
+      <h2>Demos</h2>
+      <div id="demos" class="btn-grid"></div>
+    </section>
+
+    <section>
+      <h2>Parameters</h2>
+      <div id="params"></div>
+    </section>
+
+    <section>
+      <h2>Tools</h2>
+      <div class="btn-grid">
+        <button id="toggle-eye">Eye tracking</button>
+        <button id="toggle-disc">Show gaze disc</button>
+        <button id="capture">Capture frame</button>
+        <button id="reset">Reset params</button>
+      </div>
+    </section>
+
+    <footer>
+      <p>Move the mouse — the art lives where you're <em>not</em> looking.</p>
+      <p class="hint">Tip: pick a fixation point and read the periphery with attention but not your eyes.</p>
+    </footer>
+  </aside>
+
+  <button id="panel-toggle" aria-label="Toggle panel">≡</button>
+  <div id="toast" role="status"></div>
+
+  <script type="module" src="js/app.js"></script>
+  <script>
+    // Panel collapse (kept tiny + inline; no build step).
+    const panel = document.getElementById("panel");
+    document.getElementById("panel-toggle").addEventListener("click", () => {
+      panel.classList.toggle("collapsed");
+    });
+  </script>
+</body>
+</html>

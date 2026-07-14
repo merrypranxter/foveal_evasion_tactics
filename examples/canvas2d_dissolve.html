@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>foveal evasion — canvas2d dissolve</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #000; overflow: hidden; cursor: crosshair; }
+    canvas { display: block; }
+    #hint {
+      position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+      color: #6cf0c2; font: 12px ui-monospace, monospace; opacity: 0.7;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div id="hint">move the mouse — the image is where you're NOT pointing</div>
+  <script>
+    // No-WebGL foveal evasion. Pure 2D ImageData, so it runs anywhere — but it's
+    // CPU-bound, so we render at a reduced internal resolution and let the
+    // browser upscale. That's fine: the periphery is low-res anyway.
+    const canvas = document.getElementById("c");
+    const ctx = canvas.getContext("2d");
+
+    const SCALE = 0.4;            // internal render scale (perf)
+    let W = 0, H = 0;
+    const gaze = { x: 0.5, y: 0.5 };
+
+    function resize() {
+      canvas.width = Math.floor(innerWidth * SCALE);
+      canvas.height = Math.floor(innerHeight * SCALE);
+      canvas.style.width = innerWidth + "px";
+      canvas.style.height = innerHeight + "px";
+      W = canvas.width; H = canvas.height;
+      img = ctx.createImageData(W, H);
+    }
+    addEventListener("resize", resize);
+    addEventListener("mousemove", (e) => {
+      gaze.x = e.clientX / innerWidth;
+      gaze.y = e.clientY / innerHeight;   // 2D canvas is y-down; keep it simple
+    });
+
+    // Cheap value-noise for the hidden image.
+    function hash(x, y) {
+      let n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+      return n - Math.floor(n);
+    }
+    function vnoise(x, y) {
+      const xi = Math.floor(x), yi = Math.floor(y);
+      const xf = x - xi, yf = y - yi;
+      const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+      const a = hash(xi, yi), b = hash(xi + 1, yi);
+      const c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
+      return (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v;
+    }
+
+    let img;
+    function frame(t) {
+      const time = t * 0.001;
+      const aspect = W / H;
+      const sigma = 0.12, twoSig2 = 2 * sigma * sigma;
+      const data = img.data;
+
+      for (let py = 0; py < H; py++) {
+        for (let px = 0; px < W; px++) {
+          const u = px / W, vv = py / H;
+
+          // Hidden image: drifting noise → teal/gold ramp.
+          const n = vnoise(u * 6, vv * 6 + time * 0.15);
+          const m = vnoise(u * 6 + 5.2 + n, vv * 6 - time * 0.12);
+          const s = Math.max(0, Math.min(1, (m - 0.3) / 0.4));
+          let r = 13 + s * (242 - 13);
+          let g = 89 + s * (191 - 89);
+          let b = 140 + s * (51 - 140);
+
+          // Foveal Gaussian (aspect-corrected).
+          let dx = (u - gaze.x) * aspect, dy = vv - gaze.y;
+          let w = Math.exp(-(dx * dx + dy * dy) / twoSig2);
+
+          // Static decoy.
+          const snow = hash(px + time * 60, py) * 255;
+          w = Math.max(0, Math.min(1, w + (snow / 255 - 0.5) * 0.15));
+
+          const i = (py * W + px) * 4;
+          data[i] = r * (1 - w) + snow * w;
+          data[i + 1] = g * (1 - w) + snow * w;
+          data[i + 2] = b * (1 - w) + snow * w;
+          data[i + 3] = 255;
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+      requestAnimationFrame(frame);
+    }
+
+    resize();
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>
